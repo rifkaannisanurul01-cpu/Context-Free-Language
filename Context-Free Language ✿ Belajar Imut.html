@@ -1,0 +1,1230 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Context-Free Language — Pastel Editorial Lab</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=JetBrains+Mono:wght@400;500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      /* PALET WARNA TETAP PASTEL STROBERI */
+      --bg-blush: #FFF5F9;
+      --bg-tint: #FCEAF2;
+      --surface-glass: rgba(255, 255, 255, 0.82);
+      --surface-solid: #FFFFFF;
+      --ink-plum: #3E2744;
+      --ink-muted: #7C6184;
+      --pink-primary: #F26CA7;
+      --pink-soft: #FFE3EF;
+      --mint-accent: #7ED4BA;
+      --mint-soft: #E3F8F1;
+      --lav-accent: #B39DF7;
+      --lav-soft: #EFEAFF;
+      --sun-accent: #F7CE68;
+      --sun-soft: #FFF6DC;
+      --border-hairline: rgba(179, 157, 247, 0.35);
+      --border-strong: rgba(242, 108, 167, 0.55);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      background-color: var(--bg-blush);
+      color: var(--ink-plum);
+      line-height: 1.75;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* SOFT PASTEL AMBIENT GLOW */
+    .pastel-glow {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(115px);
+      pointer-events: none;
+      z-index: 0;
+      animation: ambientFloat 15s ease-in-out infinite alternate;
+    }
+    .glow-pink {
+      width: 520px; height: 360px;
+      background: rgba(242, 108, 167, 0.22);
+      top: -100px; left: 50%;
+      transform: translateX(-50%);
+    }
+    .glow-lav {
+      width: 440px; height: 440px;
+      background: rgba(179, 157, 247, 0.25);
+      bottom: 6%; right: -90px;
+      animation-delay: -6s;
+    }
+    .glow-mint {
+      width: 380px; height: 380px;
+      background: rgba(126, 212, 186, 0.22);
+      top: 45%; left: -100px;
+      animation-delay: -10s;
+    }
+
+    @keyframes ambientFloat {
+      0% { opacity: 0.75; transform: translateX(-50%) scale(1); }
+      100% { opacity: 1; transform: translateX(-47%) scale(1.07); }
+    }
+
+    /* ARCHITECTURAL TOP BAR */
+    .arch-header {
+      position: sticky;
+      top: 0;
+      z-index: 200;
+      background: rgba(255, 245, 249, 0.85);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .arch-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 14px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .studio-mark {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--pink-primary);
+    }
+
+    .studio-line {
+      width: 28px;
+      height: 2px;
+      background: var(--pink-primary);
+    }
+
+    .top-status {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--ink-plum);
+      border: 1px solid var(--border-strong);
+      padding: 5px 14px;
+      border-radius: 6px;
+      background: var(--surface-solid);
+    }
+
+    /* HERO SHOWCASE */
+    .hero-showcase {
+      position: relative;
+      z-index: 1;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 64px 28px 54px;
+      border-bottom: 1px solid var(--border-hairline);
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 48px;
+      align-items: center;
+    }
+
+    .hero-eyebrow {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--pink-primary);
+      margin-bottom: 14px;
+    }
+
+    .hero-headline {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: clamp(2.8rem, 5.4vw, 4.5rem);
+      font-weight: 700;
+      line-height: 1.05;
+      color: var(--ink-plum);
+      margin-bottom: 20px;
+    }
+
+    .hero-headline em {
+      color: var(--pink-primary);
+      font-style: italic;
+      font-weight: 600;
+    }
+
+    .hero-summary {
+      font-size: 1.02rem;
+      color: var(--ink-muted);
+      max-width: 540px;
+      margin-bottom: 30px;
+    }
+
+    .cta-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+
+    .btn-editorial {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 13px 26px;
+      border-radius: 8px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+      transition: all 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .btn-pink {
+      background: var(--pink-primary);
+      color: #FFFFFF;
+      border: 1px solid var(--pink-primary);
+    }
+
+    .btn-pink:hover {
+      background: #E05592;
+      transform: translateY(-2px);
+      box-shadow: 0 10px 24px rgba(242, 108, 167, 0.28);
+    }
+
+    .btn-outline {
+      background: var(--surface-solid);
+      color: var(--ink-plum);
+      border: 1px solid var(--border-strong);
+    }
+
+    .btn-outline:hover {
+      background: var(--pink-soft);
+      border-color: var(--pink-primary);
+    }
+
+    /* ANIMATED SVG STRAWBERRY & PARSE TREE FRAME */
+    .visual-frame {
+      background: linear-gradient(165deg, #FFFFFF 0%, var(--pink-soft) 100%);
+      border: 1px solid var(--border-strong);
+      border-radius: 18px;
+      padding: 26px;
+      position: relative;
+      box-shadow: 0 20px 44px rgba(242, 108, 167, 0.14);
+      text-align: center;
+    }
+
+    .visual-frame::before {
+      content: "";
+      position: absolute;
+      inset: 8px;
+      border: 1px solid rgba(242, 108, 167, 0.22);
+      border-radius: 12px;
+      pointer-events: none;
+    }
+
+    .svg-hover {
+      animation: gentleFloat 3.6s ease-in-out infinite;
+      filter: drop-shadow(0 10px 16px rgba(242, 108, 167, 0.2));
+    }
+
+    @keyframes gentleFloat {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-8px); }
+    }
+
+    .sparkle-pulse {
+      animation: softPulse 2.4s ease-in-out infinite alternate;
+    }
+
+    @keyframes softPulse {
+      0% { opacity: 0.45; transform: scale(0.92); }
+      100% { opacity: 1; transform: scale(1.08); }
+    }
+
+    .frame-caption {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border-hairline);
+      font-size: 0.85rem;
+      color: var(--ink-muted);
+      font-style: italic;
+    }
+
+    /* ASYMMETRIC SPLIT WORKSPACE */
+    .workspace-grid {
+      position: relative;
+      z-index: 1;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 48px 28px 90px;
+      display: grid;
+      grid-template-columns: 240px 1fr;
+      gap: 48px;
+      align-items: start;
+    }
+
+    .chapter-rail {
+      position: sticky;
+      top: 84px;
+      border-left: 1.5px solid var(--border-hairline);
+      padding-left: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .rail-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+      margin-bottom: 4px;
+    }
+
+    .rail-link {
+      text-decoration: none;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+      transition: all 0.25s ease;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .rail-link span {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      color: var(--pink-primary);
+    }
+
+    .rail-link:hover, .rail-link.active {
+      color: var(--pink-primary);
+      transform: translateX(4px);
+    }
+
+    /* CHAPTER SECTIONS & SCROLL REVEAL */
+    .chapter-section {
+      margin-bottom: 76px;
+      opacity: 0;
+      transform: translateY(24px);
+      transition: opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .chapter-section.in-view {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .chap-head {
+      margin-bottom: 24px;
+    }
+
+    .chap-num {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--pink-primary);
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+
+    .chap-title {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: clamp(2rem, 3.6vw, 2.75rem);
+      font-weight: 700;
+      line-height: 1.12;
+      color: var(--ink-plum);
+    }
+
+    /* EDITORIAL SUMMARY CALLOUT WITH STRAWBERRY MASCOT */
+    .concept-callout {
+      background: var(--surface-solid);
+      border: 1px solid var(--border-hairline);
+      border-left: 3.5px solid var(--pink-primary);
+      border-radius: 10px;
+      padding: 16px 20px;
+      margin-bottom: 24px;
+      font-size: 0.94rem;
+      color: var(--ink-plum);
+      box-shadow: 0 8px 24px rgba(62, 39, 68, 0.04);
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .concept-callout.mint-line { border-left-color: var(--mint-accent); background: var(--mint-soft); }
+    .concept-callout.lav-line { border-left-color: var(--lav-accent); background: var(--lav-soft); }
+
+    /* PANEL GRIDS */
+    .panel-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 20px;
+    }
+
+    .pastel-panel {
+      background: var(--surface-glass);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border-hairline);
+      border-radius: 14px;
+      padding: 24px;
+      transition: border-color 0.3s ease, transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .pastel-panel:hover {
+      border-color: var(--pink-primary);
+      transform: translateY(-4px);
+      box-shadow: 0 14px 28px rgba(242, 108, 167, 0.12);
+    }
+
+    .panel-tag {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--pink-primary);
+      margin-bottom: 10px;
+      display: block;
+    }
+
+    .pastel-panel h3 {
+      font-size: 1.06rem;
+      font-weight: 700;
+      color: var(--ink-plum);
+      margin-bottom: 8px;
+    }
+
+    .pastel-panel p {
+      font-size: 0.92rem;
+      color: var(--ink-muted);
+    }
+
+    /* TABLE */
+    .table-wrap {
+      border: 1px solid var(--border-hairline);
+      border-radius: 14px;
+      overflow-x: auto;
+      background: var(--surface-solid);
+      margin: 20px 0;
+      box-shadow: 0 8px 24px rgba(62, 39, 68, 0.04);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 560px;
+      font-size: 0.9rem;
+    }
+
+    th, td {
+      padding: 14px 18px;
+      text-align: left;
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    th {
+      background: var(--lav-soft);
+      color: var(--ink-plum);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.76rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    tr.hl td {
+      background: var(--sun-soft);
+      font-weight: 700;
+      color: #5A4100;
+    }
+
+    tr:last-child td { border-bottom: none; }
+
+    /* ACCORDION UNTUK SUB-MATERI HOW & EXAMPLES */
+    .accordion-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-top: 18px;
+    }
+
+    .acc-item {
+      background: var(--surface-solid);
+      border: 1px solid var(--border-hairline);
+      border-radius: 12px;
+      overflow: hidden;
+      transition: border-color 0.25s ease;
+    }
+
+    .acc-item.open { border-color: var(--pink-primary); }
+
+    .acc-trigger {
+      width: 100%;
+      background: transparent;
+      border: none;
+      padding: 16px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: var(--ink-plum);
+      font-family: inherit;
+      font-size: 0.98rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .acc-meta {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      color: var(--pink-primary);
+      margin-right: 12px;
+    }
+
+    .acc-body {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.35s ease, padding 0.35s ease;
+      padding: 0 20px;
+      color: var(--ink-muted);
+      font-size: 0.92rem;
+    }
+
+    .acc-item.open .acc-body {
+      max-height: 260px;
+      padding: 0 20px 18px;
+    }
+
+    /* CODE & INTERACTIVE CHAMBERS */
+    code.inline {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.85em;
+      font-weight: 700;
+      color: var(--pink-primary);
+      background: var(--pink-soft);
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+
+    pre.notation-box {
+      margin: 12px 0;
+      background: #2C1D33;
+      color: #FCEAF2;
+      border-radius: 10px;
+      padding: 14px 16px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.82rem;
+      overflow-x: auto;
+      line-height: 1.6;
+    }
+
+    .demo-chamber {
+      background: var(--surface-solid);
+      border: 1px solid var(--border-strong);
+      border-radius: 16px;
+      padding: 24px;
+      margin-top: 20px;
+      box-shadow: 0 12px 30px rgba(242, 108, 167, 0.08);
+    }
+
+    .pastel-input {
+      width: min(100%, 260px);
+      padding: 10px 15px;
+      border-radius: 8px;
+      border: 1.5px solid var(--border-strong);
+      background: var(--bg-blush);
+      color: var(--ink-plum);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.9rem;
+      font-weight: 700;
+      outline: none;
+    }
+
+    .pastel-input:focus { border-color: var(--pink-primary); }
+
+    .terminal-pastel {
+      margin-top: 12px;
+      background: var(--bg-blush);
+      border: 1px solid var(--border-hairline);
+      border-radius: 10px;
+      padding: 14px 16px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.83rem;
+      color: var(--ink-plum);
+      white-space: pre-wrap;
+    }
+
+    /* VISUAL STACK TRAY UNTUK SIMULATOR PDA */
+    .pda-split {
+      display: grid;
+      grid-template-columns: 1.3fr 0.7fr;
+      gap: 20px;
+      align-items: start;
+      margin-top: 14px;
+    }
+
+    .stack-tray {
+      background: var(--lav-soft);
+      border: 1.5px solid var(--lav-accent);
+      border-top: none;
+      border-radius: 0 0 12px 12px;
+      min-height: 140px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column-reverse;
+      gap: 6px;
+    }
+
+    .stack-chip {
+      background: var(--pink-primary);
+      color: #FFFFFF;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-align: center;
+      padding: 6px;
+      border-radius: 6px;
+    }
+
+    /* QUIZ */
+    .quiz-item {
+      padding: 18px 0;
+      border-bottom: 1px solid var(--border-hairline);
+    }
+    .quiz-item:last-child { border-bottom: none; }
+    .quiz-q { font-weight: 700; margin-bottom: 12px; color: var(--ink-plum); }
+    .quiz-opts { display: flex; flex-wrap: wrap; gap: 10px; }
+
+    .opt-btn {
+      padding: 9px 16px;
+      border-radius: 8px;
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-blush);
+      color: var(--ink-plum);
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .opt-btn:hover:not(:disabled) {
+      background: var(--lav-soft);
+      border-color: var(--lav-accent);
+    }
+
+    .opt-btn.ok {
+      background: var(--mint-accent);
+      border-color: var(--mint-accent);
+      color: #163B30;
+    }
+
+    .opt-btn.no {
+      background: var(--sun-accent);
+      border-color: var(--sun-accent);
+      color: #4A3600;
+    }
+
+    .fb-line {
+      display: block;
+      margin-top: 8px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--pink-primary);
+    }
+
+    /* EDITORIAL FOOTER */
+    .editorial-footer {
+      position: relative;
+      z-index: 1;
+      border-top: 1px solid var(--border-hairline);
+      background: var(--surface-solid);
+      padding: 36px 28px;
+    }
+
+    .footer-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    @media (max-width: 960px) {
+      .hero-showcase, .workspace-grid, .panel-grid-2, .pda-split { grid-template-columns: 1fr; }
+      .chapter-rail { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="pastel-glow glow-pink"></div>
+  <div class="pastel-glow glow-lav"></div>
+  <div class="pastel-glow glow-mint"></div>
+
+  <!-- DEFINISI ILUSTRASI STROBERI LUCU (SVG VEKTOR BERSIH) -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="cute-strawberry" viewBox="0 0 120 130">
+      <defs>
+        <radialGradient id="berryBody" cx="38%" cy="30%" r="75%">
+          <stop offset="0%" stop-color="#FF9EC7"/>
+          <stop offset="55%" stop-color="#F26CA7"/>
+          <stop offset="100%" stop-color="#D44684"/>
+        </radialGradient>
+        <linearGradient id="leafMint" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#9BE5CF"/>
+          <stop offset="100%" stop-color="#5BB89C"/>
+        </linearGradient>
+      </defs>
+      <!-- Bayangan lembut di bawah -->
+      <ellipse cx="60" cy="120" rx="28" ry="4.5" fill="#3E2744" opacity="0.14"/>
+      <!-- Badan stroberi -->
+      <path d="M60 32 C26 32, 18 58, 28 84 C36 105, 50 114, 60 115 C70 114, 84 105, 92 84 C102 58, 94 32, 60 32 Z"
+            fill="url(#berryBody)" stroke="#3E2744" stroke-width="2.4" stroke-linejoin="round"/>
+      <!-- Kilau lembut di kiri atas -->
+      <ellipse cx="38" cy="52" rx="7" ry="12" fill="#FFFFFF" opacity="0.32" transform="rotate(-22 38 52)"/>
+      <!-- Tangkai atas -->
+      <path d="M60 28 C60 18, 66 13, 72 13" stroke="#3E2744" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+      <!-- Mahkota daun stroberi -->
+      <path d="M60 30 C46 18, 28 22, 26 33 C37 33, 45 36, 50 42 C54 36, 57 35, 60 43 C63 35, 66 36, 70 42 C75 36, 83 33, 94 33 C92 22, 74 18, 60 30 Z"
+            fill="url(#leafMint)" stroke="#3E2744" stroke-width="2.2" stroke-linejoin="round"/>
+      <!-- Biji stroberi kuning pastel -->
+      <ellipse cx="36" cy="64" rx="2" ry="3.2" fill="#FFE08A" transform="rotate(-15 36 64)"/>
+      <ellipse cx="84" cy="64" rx="2" ry="3.2" fill="#FFE08A" transform="rotate(15 84 64)"/>
+      <ellipse cx="42" cy="92" rx="2" ry="3.2" fill="#FFE08A" transform="rotate(-12 42 92)"/>
+      <ellipse cx="78" cy="92" rx="2" ry="3.2" fill="#FFE08A" transform="rotate(12 78 92)"/>
+      <ellipse cx="60" cy="102" rx="2" ry="3.2" fill="#FFE08A"/>
+      <!-- Mata imut berbinar -->
+      <circle cx="48" cy="70" r="4.4" fill="#3E2744"/>
+      <circle cx="72" cy="70" r="4.4" fill="#3E2744"/>
+      <circle cx="49.5" cy="68.3" r="1.6" fill="#FFFFFF"/>
+      <circle cx="73.5" cy="68.3" r="1.6" fill="#FFFFFF"/>
+      <!-- Rona pipi -->
+      <ellipse cx="40" cy="77" rx="5.2" ry="3" fill="#FFB8D6" opacity="0.85"/>
+      <ellipse cx="80" cy="77" rx="5.2" ry="3" fill="#FFB8D6" opacity="0.85"/>
+      <!-- Senyum kecil -->
+      <path d="M55 77 Q60 82 65 77" stroke="#3E2744" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+    </symbol>
+  </svg>
+
+  <!-- ARCHITECTURAL TOP BAR -->
+  <header class="arch-header">
+    <div class="arch-inner">
+      <div class="studio-mark">
+        <span class="studio-line"></span>
+        CONTEXT-FREE GRAMMAR LAB
+      </div>
+      <div class="top-status" id="quizScoreBadge">KUIS: 0 / 3 SELESAI</div>
+    </div>
+  </header>
+
+  <!-- HERO SHOWCASE -->
+  <section class="hero-showcase">
+    <div>
+      <div class="hero-eyebrow">TEORI BAHASA DAN AUTOMATA</div>
+      <h1 class="hero-headline">
+        Context-Free <em>Language</em>
+      </h1>
+      <p class="hero-summary">
+        Panduan terstruktur mengenai tata bahasa bebas konteks dalam Hierarki Chomsky, alasan pentingnya bagi sintaks pemrograman, mekanisme derivasi pohon sintaks, hingga simulasi interaktif Pushdown Automaton.
+      </p>
+      <div class="cta-group">
+        <a href="#what" class="btn-editorial btn-pink">Mulai Membaca</a>
+        <a href="#pda" class="btn-editorial btn-outline">Simulasi Stack PDA</a>
+      </div>
+    </div>
+
+    <!-- ILUSTRASI STROBERI LUCU MELAYANG LEMBUT -->
+    <div class="visual-frame">
+      <svg class="svg-hover" width="165" height="178" viewBox="0 0 120 130">
+        <!-- Bintang geometris pastel kecil di sekitar stroberi -->
+        <circle class="sparkle-pulse" cx="18" cy="30" r="4.5" fill="#B39DF7"/>
+        <circle class="sparkle-pulse" cx="102" cy="26" r="4" fill="#7ED4BA" style="animation-delay:0.8s"/>
+        <circle class="sparkle-pulse" cx="98" cy="96" r="3.5" fill="#F7CE68" style="animation-delay:1.4s"/>
+        <use href="#cute-strawberry"/>
+      </svg>
+      <div class="frame-caption">
+        “Satu aturan produksi mengganti satu simbol non-terminal—ringkas, simetris, dan bebas konteks.”
+      </div>
+    </div>
+  </section>
+
+  <!-- ASYMMETRIC SPLIT WORKSPACE -->
+  <div class="workspace-grid">
+    <aside class="chapter-rail">
+      <div class="rail-label">NAVIGASI MATERI</div>
+      <a href="#what" class="rail-link active"><span>01</span> What: Definisi CFL</a>
+      <a href="#why" class="rail-link"><span>02</span> Why: Alasan Penting</a>
+      <a href="#how" class="rail-link"><span>03</span> How: Prinsip Kerja</a>
+      <a href="#pda" class="rail-link"><span>04</span> Mesin Logic: PDA</a>
+      <a href="#contoh" class="rail-link"><span>05</span> Contoh Penerapan</a>
+      <a href="#kuis" class="rail-link"><span>06</span> Kuis Evaluasi</a>
+    </aside>
+
+    <main>
+      <!-- BAB 01: WHAT -->
+      <section id="what" class="chapter-section">
+        <div class="chap-head">
+          <div class="chap-num">CHAPTER 01 // DEFINITION &amp; TAXONOMY</div>
+          <h2 class="chap-title">What: Apa itu Context-Free Language?</h2>
+        </div>
+
+        <div class="concept-callout">
+          <svg style="width:46px; height:50px; flex-shrink:0;"><use href="#cute-strawberry"/></svg>
+          <div>
+            <strong>Context-Free Language (CFL)</strong> adalah himpunan string yang dibangkitkan oleh sebuah <strong>Context-Free Grammar (CFG)</strong>. Disebut <em>bebas konteks</em> karena setiap aturan produksinya mengganti satu variabel non-terminal tunggal (<code class="inline">A &rarr; &alpha;</code>) tanpa mempedulikan simbol tetangga di kiri maupun kanannya.
+          </div>
+        </div>
+
+        <p style="color:var(--ink-muted); font-size:0.95rem;">
+          Dalam aturan produksi <code class="inline">A &rarr; &alpha;</code>, ruas kiri <code class="inline">A</code> wajib berupa satu simbol non-terminal, sedangkan ruas kanan <code class="inline">&alpha;</code> merupakan deretan simbol terminal dan/atau non-terminal (termasuk string kosong <code class="inline">&epsilon;</code>).
+        </p>
+
+        <h3 style="margin-top:22px; font-size:1.12rem;">Relasi dengan Klasifikasi Chomsky</h3>
+        <p style="color:var(--ink-muted); font-size:0.94rem; margin-top:6px;">
+          Noam Chomsky (1956) membagi tata bahasa formal menjadi empat tingkat berdasarkan batasan aturan produksinya. CFL menempati <strong>Tipe-2</strong> di tengah hierarki:
+        </p>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Tipe</th>
+                <th>Nama Grammar</th>
+                <th>Bentuk Aturan</th>
+                <th>Mesin Pengenal</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>0</td>
+                <td>Unrestricted</td>
+                <td>&alpha; &rarr; &beta; (bebas)</td>
+                <td>Mesin Turing</td>
+              </tr>
+              <tr>
+                <td>1</td>
+                <td>Context-Sensitive</td>
+                <td>&alpha;A&beta; &rarr; &alpha;&gamma;&beta;, |&gamma;| &ge; 1</td>
+                <td>Linear Bounded Automaton</td>
+              </tr>
+              <tr class="hl">
+                <td>2</td>
+                <td>Context-Free</td>
+                <td>A &rarr; &alpha;</td>
+                <td>Pushdown Automaton (PDA)</td>
+              </tr>
+              <tr>
+                <td>3</td>
+                <td>Regular</td>
+                <td>A &rarr; aB atau A &rarr; a</td>
+                <td>Finite Automaton (DFA/NFA)</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="concept-callout mint-line">
+          <div>
+            <strong>Relasi Himpunan:</strong> <code class="inline">Regular &sub; Context-Free &sub; Context-Sensitive &sub; Unrestricted</code>. Seluruh bahasa reguler pasti termasuk bahasa bebas konteks, tetapi tidak sebaliknya—contohnya <code class="inline">a<sup>n</sup>b<sup>n</sup></code> bersifat bebas konteks namun tidak reguler, sedangkan <code class="inline">a<sup>n</sup>b<sup>n</sup>c<sup>n</sup></code> berada di luar batas CFL (naik ke Tipe-1).
+          </div>
+        </div>
+      </section>
+
+      <!-- BAB 02: WHY -->
+      <section id="why" class="chapter-section">
+        <div class="chap-head">
+          <div class="chap-num">CHAPTER 02 // SIGNIFICANCE</div>
+          <h2 class="chap-title">Why: Mengapa CFL Penting?</h2>
+        </div>
+
+        <p style="color:var(--ink-muted); font-size:0.95rem; margin-bottom:20px;">
+          Bahasa reguler hanya memiliki kapasitas memori berhingga sehingga gagal mencocokkan struktur bersarang tanpa batas. Context-Free Language hadir menjembatani keterbatasan tersebut:
+        </p>
+
+        <div class="panel-grid-2">
+          <article class="pastel-panel">
+            <span class="panel-tag">01 // Recursive Nesting</span>
+            <h3>Struktur Bersarang Alami</h3>
+            <p>Tanda kurung aritmatika, tag HTML/XML, blok kurung kurawal <code class="inline">{ }</code>, dan fungsi rekursif memiliki kedalaman bersarang yang dimodelkan secara alami oleh CFG.</p>
+          </article>
+
+          <article class="pastel-panel">
+            <span class="panel-tag">02 // Compiler Architecture</span>
+            <h3>Fondasi Sintaks Pemrograman</h3>
+            <p>Hampir seluruh spesifikasi sintaks bahasa pemrograman ditulis dalam notasi <em>Backus-Naur Form (BNF)</em> yang merupakan representasi langsung dari CFG.</p>
+          </article>
+
+          <article class="pastel-panel">
+            <span class="panel-tag">03 // Computational Linguistics</span>
+            <h3>Pemodelan Bahasa Alami</h3>
+            <p>Linguistik komputasional memanfaatkan aturan produksi CFG untuk membedah struktur gramatikal kalimat seperti frasa nomina dan verba.</p>
+          </article>
+
+          <article class="pastel-panel">
+            <span class="panel-tag">04 // Parsing Efficiency</span>
+            <h3>Keseimbangan Ekspresivitas &amp; Kecepatan</h3>
+            <p>Jauh lebih ekspresif dibandingkan bahasa reguler, tetapi tetap efisien di-<em>parse</em> dalam waktu polinomial (algoritma CYK <code class="inline">O(n<sup>3</sup>)</code> serta parser linear LL/LR).</p>
+          </article>
+        </div>
+      </section>
+
+      <!-- BAB 03: HOW -->
+      <section id="how" class="chapter-section">
+        <div class="chap-head">
+          <div class="chap-num">CHAPTER 03 // MECHANISM</div>
+          <h2 class="chap-title">How: Prinsip Kerja Grammar</h2>
+        </div>
+
+        <p style="color:var(--ink-muted); font-size:0.95rem; margin-bottom:16px;">
+          Sebuah Context-Free Grammar didefinisikan secara formal sebagai 4-tuple <strong>G = (V, &Sigma;, P, S)</strong>:
+        </p>
+
+        <div class="panel-grid-2" style="margin-bottom:20px;">
+          <div class="pastel-panel">
+            <span class="panel-tag">Komponen Formal</span>
+            <p><strong>V:</strong> Himpunan variabel non-terminal (<code class="inline">S, A, B</code>).<br>
+               <strong>&Sigma;:</strong> Himpunan simbol terminal penyusun string akhir.</p>
+          </div>
+          <div class="pastel-panel">
+            <span class="panel-tag">Aturan &amp; Akar</span>
+            <p><strong>P:</strong> Himpunan aturan produksi <code class="inline">A &rarr; &alpha;</code>.<br>
+               <strong>S &isin; V:</strong> Simbol awal tempat derivasi dimulai.</p>
+          </div>
+        </div>
+
+        <pre class="notation-box">Grammar G:  S &rarr; aSb | &epsilon;
+Derivasi "aaabbb":  S &rArr; aSb &rArr; aaSbb &rArr; aaaSbbb &rArr; aaabbb</pre>
+
+        <div class="demo-chamber">
+          <span class="panel-tag">Interactive String Generator</span>
+          <h3 style="margin-bottom:6px;">Generator Derivasi Otomatis (<code class="inline">S &rarr; aSb | &epsilon;</code>)</h3>
+          <p style="font-size:0.88rem; color:var(--ink-muted);">Tekan tombol di bawah untuk membangkitkan derivasi string baru secara acak:</p>
+          <button class="btn-editorial btn-pink" id="gen" style="margin-top:12px; padding:9px 18px; font-size:0.82rem;">Bangkitkan String</button>
+          <div id="genout" class="terminal-pastel">Klik "Bangkitkan String" untuk melihat langkah derivasi...</div>
+        </div>
+
+        <div class="accordion-stack">
+          <div class="acc-item open">
+            <button class="acc-trigger">
+              <span><span class="acc-meta">01</span>Leftmost, Rightmost &amp; Parse Tree</span>
+              <span>−</span>
+            </button>
+            <div class="acc-body">
+              Derivasi <strong>leftmost</strong> selalu mengganti non-terminal paling kiri terlebih dahulu, sedangkan <strong>rightmost</strong> mengganti yang paling kanan. Keduanya dapat direpresentasikan dalam <strong>Parse Tree</strong>: akar adalah <code class="inline">S</code>, simpul dalam adalah non-terminal, dan daun dari kiri ke kanan membentuk string hasil.
+            </div>
+          </div>
+
+          <div class="acc-item">
+            <button class="acc-trigger">
+              <span><span class="acc-meta">02</span>Ambiguitas pada Grammar</span>
+              <span>+</span>
+            </button>
+            <div class="acc-body">
+              Sebuah grammar disebut <strong>ambigu</strong> apabila terdapat minimal satu string yang memiliki dua atau lebih <em>Parse Tree</em> berbeda (contoh: <code class="inline">E &rarr; E+E | E*E | id</code> pada string <code class="inline">id+id*id</code>). Solusinya adalah merestrukturisasi grammar dengan hierarki prioritas operator (<code class="inline">E, T, F</code>).
+            </div>
+          </div>
+
+          <div class="acc-item">
+            <button class="acc-trigger">
+              <span><span class="acc-meta">03</span>Bentuk Normal (CNF &amp; GNF)</span>
+              <span>+</span>
+            </button>
+            <div class="acc-body">
+              Setelah menghilangkan aturan <code class="inline">&epsilon;</code>, produksi unit, dan simbol tak berguna, CFG dapat diubah ke <strong>Chomsky Normal Form</strong> (<code class="inline">A &rarr; BC</code> atau <code class="inline">A &rarr; a</code>) untuk algoritma CYK, atau <strong>Greibach Normal Form</strong> (<code class="inline">A &rarr; a&alpha;</code>).
+            </div>
+          </div>
+        </div>
+
+        <div class="concept-callout lav-line" style="margin-top:20px;">
+          <div>
+            <strong>Sifat Penutupan &amp; Pumping Lemma:</strong> <em>Pumping Lemma untuk CFL</em> digunakan untuk membuktikan suatu bahasa bukan CFL (seperti <code class="inline">a<sup>n</sup>b<sup>n</sup>c<sup>n</sup></code> dan <code class="inline">ww</code>). CFL tertutup terhadap operasi <em>union</em>, <em>concatenation</em>, dan <em>Kleene star</em>, namun tidak tertutup terhadap irisan dan komplemen.
+          </div>
+        </div>
+      </section>
+
+      <!-- BAB 04: MESIN LOGIC (PDA) -->
+      <section id="pda" class="chapter-section">
+        <div class="chap-head">
+          <div class="chap-num">CHAPTER 04 // MACHINE LOGIC</div>
+          <h2 class="chap-title">Mesin Logic: Pushdown Automaton (PDA)</h2>
+        </div>
+
+        <div class="panel-grid-2">
+          <article class="pastel-panel">
+            <span class="panel-tag">What // Definisi Formal</span>
+            <h3>7-Tuple Pushdown Automaton</h3>
+            <p><strong>PDA = (Q, &Sigma;, &Gamma;, &delta;, q<sub>0</sub>, Z<sub>0</sub>, F)</strong> adalah mesin NFA yang dilengkapi memori tambahan berupa <strong>Stack (tumpukan)</strong> berkapasitas tak terbatas sehingga mampu mencocokkan struktur bersarang.</p>
+          </article>
+
+          <article class="pastel-panel">
+            <span class="panel-tag">How // Mekanisme Transisi</span>
+            <h3>Operasi Push, Pop &amp; &epsilon;-Move</h3>
+            <p>Berdasarkan <code class="inline">(state, input, top_stack)</code>, PDA melakukan <strong>Push</strong> (menambah simbol ke puncak stack), <strong>Pop</strong> (mengambil simbol teratas), atau <strong>&epsilon;-move</strong> (berpindah state tanpa membaca input).</p>
+          </article>
+        </div>
+
+        <div class="demo-chamber">
+          <span class="panel-tag">Interactive PDA Simulator</span>
+          <h3 style="margin-bottom:6px;">Simulasi Pengenalan Bahasa <code class="inline">L = { a<sup>n</sup>b<sup>n</sup> }</code></h3>
+          <p style="font-size:0.88rem; color:var(--ink-muted);">Masukkan kombinasi huruf <code class="inline">a</code> dan <code class="inline">b</code> untuk menguji proses Push dan Pop pada Stack:</p>
+
+          <div class="pda-split">
+            <div>
+              <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:center;">
+                <input class="pastel-input" id="inp" value="aaabbb" aria-label="string input" maxlength="24" />
+                <button class="btn-editorial btn-pink" id="go" style="padding:10px 18px; font-size:0.82rem;">Jalankan Simulasi</button>
+              </div>
+              <div id="out" class="terminal-pastel">[READY] Klik "Jalankan Simulasi" untuk memproses string.</div>
+            </div>
+
+            <div>
+              <div style="font-family:'JetBrains Mono',monospace; font-size:0.72rem; font-weight:700; text-align:center; margin-bottom:6px; color:var(--ink-muted);">
+                FINAL STACK STATE
+              </div>
+              <div class="stack-tray" id="stackTray">
+                <div class="stack-chip" style="background:var(--lav-accent);">Z0 (BASE)</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- BAB 05: CONTOH -->
+      <section id="contoh" class="chapter-section">
+        <div class="chap-head">
+          <div class="chap-num">CHAPTER 05 // GRAMMAR EXAMPLES</div>
+          <h2 class="chap-title">Contoh Penerapan Context-Free Grammar</h2>
+        </div>
+
+        <div class="panel-grid-2">
+          <article class="pastel-panel">
+            <span class="panel-tag">01 // Balanced Parentheses</span>
+            <h3>Kurung Seimbang</h3>
+            <pre class="notation-box">S &rarr; (S)S | &epsilon;
+Valid : ()   (())   ()()   (()())</pre>
+          </article>
+
+          <article class="pastel-panel">
+            <span class="panel-tag">02 // Symmetric Palindrome</span>
+            <h3>Palindrom atas {a, b}</h3>
+            <pre class="notation-box">S &rarr; aSa | bSb | a | b | &epsilon;
+Valid : abba   aba   baab</pre>
+          </article>
+
+          <article class="pastel-panel">
+            <span class="panel-tag">03 // Unambiguous Expression</span>
+            <h3>Ekspresi Aritmatika</h3>
+            <pre class="notation-box">E &rarr; E + T | T
+T &rarr; T * F | F
+F &rarr; ( E ) | id</pre>
+          </article>
+
+          <article class="pastel-panel">
+            <span class="panel-tag">04 // Nested Control Flow</span>
+            <h3>Pernyataan If-Else Bersarang</h3>
+            <pre class="notation-box">Stmt &rarr; if ( Cond ) Stmt else Stmt
+     | id = Num ;</pre>
+          </article>
+        </div>
+
+        <div class="pastel-panel" style="margin-top:20px;">
+          <span class="panel-tag">05 // Natural Language Syntax</span>
+          <h3>Struktur Kalimat Sederhana Bahasa Indonesia</h3>
+          <pre class="notation-box">K        &rarr; Subjek Predikat Objek
+Subjek   &rarr; Kucing | Mahasiswa
+Predikat &rarr; membaca | menyusun
+Objek    &rarr; buku | algoritma</pre>
+          <p style="margin-top:8px;">Membangkitkan kalimat valid seperti <em>"Mahasiswa menyusun algoritma"</em> dan <em>"Kucing membaca buku"</em>.</p>
+        </div>
+      </section>
+
+      <!-- BAB 06: KUIS -->
+      <section id="kuis" class="chapter-section">
+        <div class="chap-head">
+          <div class="chap-num">CHAPTER 06 // EVALUATION</div>
+          <h2 class="chap-title">Kuis Pemahaman Singkat</h2>
+        </div>
+
+        <div class="demo-chamber" style="margin-top:0;">
+          <div class="quiz-item">
+            <div class="quiz-q">1. Context-Free Language berada pada tingkat ke berapa dalam Hierarki Chomsky?</div>
+            <div class="quiz-opts">
+              <button class="opt-btn">Tipe 0</button>
+              <button class="opt-btn">Tipe 1</button>
+              <button class="opt-btn" data-ok="1">Tipe 2</button>
+              <button class="opt-btn">Tipe 3</button>
+            </div>
+            <span class="fb-line"></span>
+          </div>
+
+          <div class="quiz-item">
+            <div class="quiz-q">2. Model mesin automata yang menjadi pengenal utama CFL adalah...</div>
+            <div class="quiz-opts">
+              <button class="opt-btn">Deterministic Finite Automaton</button>
+              <button class="opt-btn" data-ok="1">Pushdown Automaton (PDA)</button>
+              <button class="opt-btn">Linear Bounded Automaton</button>
+            </div>
+            <span class="fb-line"></span>
+          </div>
+
+          <div class="quiz-item">
+            <div class="quiz-q">3. Manakah di antara bahasa berikut yang BUKAN termasuk Context-Free Language?</div>
+            <div class="quiz-opts">
+              <button class="opt-btn">a<sup>n</sup>b<sup>n</sup></button>
+              <button class="opt-btn">Palindrom</button>
+              <button class="opt-btn" data-ok="1">a<sup>n</sup>b<sup>n</sup>c<sup>n</sup></button>
+            </div>
+            <span class="fb-line"></span>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- EDITORIAL FOOTER -->
+  <footer class="editorial-footer">
+    <div class="footer-inner">
+      <div style="display:flex; align-items:center; gap:14px;">
+        <svg style="width:46px; height:50px; flex-shrink:0;"><use href="#cute-strawberry"/></svg>
+        <div>
+          <div style="font-family:'JetBrains Mono',monospace; font-size:0.7rem; color:var(--ink-muted); letter-spacing:0.12em;">PENYUSUN MATERI</div>
+          <div style="font-size:1.15rem; font-weight:700; color:var(--pink-primary);">Nurul Rifka Annisa</div>
+          <div style="font-family:'JetBrains Mono',monospace; font-size:0.82rem; font-weight:700; color:var(--ink-plum);">NIM: D121251005</div>
+        </div>
+      </div>
+      <div style="font-family:'JetBrains Mono',monospace; font-size:0.75rem; color:var(--ink-muted);">
+        TEORI BAHASA DAN AUTOMATA // CONTEXT-FREE LANGUAGE
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // Scroll Reveal & Active Chapter Rail
+    const chapterObs = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('in-view');
+          const id = entry.target.getAttribute('id');
+          document.querySelectorAll('.rail-link').forEach((link) => {
+            link.classList.toggle('active', link.getAttribute('href') === `#${id}`);
+          });
+        }
+      });
+    }, { threshold: 0.14 });
+    document.querySelectorAll('.chapter-section').forEach((sec) => chapterObs.observe(sec));
+
+    // Accordion Toggle
+    document.querySelectorAll('.acc-trigger').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const item = btn.parentElement;
+        item.classList.toggle('open');
+        btn.lastElementChild.textContent = item.classList.contains('open') ? '−' : '+';
+      });
+    });
+
+    // Random String Generator
+    document.getElementById('gen').addEventListener('click', () => {
+      const n = Math.floor(Math.random() * 5);
+      let s = 'S';
+      const steps = ['S'];
+      for (let i = 0; i < n; i++) {
+        s = s.replace('S', 'aSb');
+        steps.push(s);
+      }
+      steps.push(s.replace('S', ''));
+      const finalStr = s.replace('S', '') || 'ε (string kosong)';
+      document.getElementById('genout').textContent = `${steps.join(' ⇒ ')}\n\nHasil akhir: ${finalStr}`;
+    });
+
+    // PDA Simulator + Visual Stack Update
+    document.getElementById('go').addEventListener('click', () => {
+      const s = document.getElementById('inp').value.replace(/[^ab]/g, '');
+      const st = [];
+      const log = [];
+      let ok = true;
+      let seenB = false;
+
+      for (let i = 0; i < s.length && ok; i++) {
+        const c = s[i];
+        if (c === 'a') {
+          if (seenB) {
+            ok = false;
+            log.push('[REJECTED] Membaca "a" setelah "b" — urutan tidak valid.');
+            break;
+          }
+          st.push('A');
+          log.push(`[STEP ${i + 1}] Baca 'a' -> PUSH 'A' | Stack: [${st.join(' ')}]`);
+        } else {
+          seenB = true;
+          if (!st.length) {
+            ok = false;
+            log.push(`[REJECTED] Baca 'b' saat stack kosong.`);
+            break;
+          }
+          st.pop();
+          log.push(`[STEP ${i + 1}] Baca 'b' -> POP 'A'  | Stack: [${st.join(' ')}]`);
+        }
+      }
+
+      if (ok) {
+        if (st.length === 0 && s.length > 0) {
+          log.push('\n[ACCEPTED] Input habis dan stack kembali kosong.');
+        } else if (st.length === 0) {
+          log.push('\n[ACCEPTED] String kosong (ε) diterima.');
+        } else {
+          log.push(`\n[REJECTED] Input habis tetapi masih tersisa ${st.length} simbol 'A' di stack.`);
+        }
+      }
+
+      document.getElementById('out').textContent = log.join('\n');
+
+      const tray = document.getElementById('stackTray');
+      tray.innerHTML = `<div class="stack-chip" style="background:var(--lav-accent);">Z0 (BASE)</div>` +
+        st.map((item) => `<div class="stack-chip">ITEM: ${item}</div>`).join('');
+    });
+
+    // Quiz
+    let score = 0;
+    const badge = document.getElementById('quizScoreBadge');
+    document.querySelectorAll('.quiz-item').forEach((q) => {
+      const fb = q.querySelector('.fb-line');
+      const btns = q.querySelectorAll('.opt-btn');
+      let done = false;
+
+      btns.forEach((b) => {
+        b.addEventListener('click', () => {
+          if (done) return;
+          done = true;
+          if (b.dataset.ok) {
+            b.classList.add('ok');
+            fb.textContent = 'BENAR // Jawaban tepat.';
+            score++;
+            badge.textContent = `KUIS: ${score} / 3 SELESAI`;
+          } else {
+            b.classList.add('no');
+            q.querySelector('[data-ok]').classList.add('ok');
+            fb.textContent = 'KURANG TEPAT // Jawaban benar ditandai mint.';
+          }
+        });
+      });
+    });
+  </script>
+</body>
+</html>
